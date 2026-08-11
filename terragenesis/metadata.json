@@ -1,0 +1,6 @@
+{
+  "name": "TerraPoly",
+  "description": "Prozedurales 3D Terrain-Spiel mit Biomen, Vegetation, Tag-Nacht-Zyklus, Wettersystem, Touch-Steuerung, Grafik-Einstellungen und aufwärtskompatiblem Welt-Export/Import.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

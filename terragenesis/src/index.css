@@ -1,0 +1,100 @@
+@import "tailwindcss";
+
+/* Strict Angular Sharp UI Mandate - 0px border-radius globally across all elements */
+*, *::before, *::after {
+  border-radius: 0 !important;
+}
+
+@layer utilities {
+  .font-cinzel {
+    font-family: 'Cinzel', serif;
+  }
+}
+
+/* Elden Ring Fantasy Theme Utilities - Angular Sharp Flat/Translucent Style */
+.elden-panel {
+  background: linear-gradient(135deg, rgba(14, 13, 18, 0.94) 0%, rgba(22, 20, 27, 0.90) 100%);
+  backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+  box-shadow: 0 16px 36px rgba(0, 0, 0, 0.85);
+}
+
+.elden-card {
+  background: rgba(18, 16, 23, 0.88);
+  border: 1px solid rgba(212, 175, 55, 0.2);
+}
+
+.elden-card:hover {
+  border-color: rgba(212, 175, 55, 0.5);
+}
+
+.elden-button {
+  background: linear-gradient(180deg, rgba(35, 30, 42, 0.92) 0%, rgba(20, 18, 25, 0.96) 100%);
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  color: #f3e5c8;
+  font-family: 'Cinzel', serif;
+  letter-spacing: 0.05em;
+  transition: all 0.15s ease;
+}
+
+.elden-button:hover {
+  background: linear-gradient(180deg, rgba(50, 42, 60, 0.96) 0%, rgba(28, 24, 35, 0.98) 100%);
+  border-color: rgba(230, 195, 110, 0.8);
+  color: #ffffff;
+}
+
+.elden-gold-gradient {
+  background: linear-gradient(135deg, #fceabb 0%, #f8b500 50%, #e6a100 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* Custom Golden Angular Slider */
+input[type=range].custom-gold-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(10, 10, 14, 0.8);
+  height: 8px;
+  border: 1px solid rgba(212, 175, 55, 0.4);
+  border-radius: 0px;
+  outline: none;
+}
+
+input[type=range].custom-gold-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, #fceabb 0%, #d4af37 100%);
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+  cursor: pointer;
+  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+}
+
+input[type=range].custom-gold-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(135deg, #fceabb 0%, #d4af37 100%);
+  border: 1px solid #ffffff;
+  box-shadow: 0 0 8px rgba(212, 175, 55, 0.6);
+  cursor: pointer;
+  clip-path: polygon(30% 0%, 70% 0%, 100% 30%, 100% 70%, 70% 100%, 30% 100%, 0% 70%, 0% 30%);
+}
+
+/* Custom golden scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(10, 10, 14, 0.8);
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(212, 175, 55, 0.3);
+  border-radius: 0px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 175, 55, 0.6);
+}
+
