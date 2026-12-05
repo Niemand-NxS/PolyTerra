@@ -6,10 +6,12 @@ import {defineConfig} from 'vite';
 export default defineConfig(() => {
   return {
     base: './',
+    root: 'src',
+    build: {outDir: '../dist', emptyOutDir: true, modulePreload: false, assetsInlineLimit: 100000000},
     plugins: [react(), tailwindcss()],
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': path.resolve(__dirname, 'src'),
       },
     },
     server: {

@@ -336,37 +336,46 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
 
     const activeKeys = new Set<string>();
 
+    // Fehlende Chunks sammeln, die naechsten zuerst
+    const missing: { cx: number; cz: number; key: string; d: number }[] = [];
     for (let cx = currentChunkX - dist; cx <= currentChunkX + dist; cx++) {
       for (let cz = currentChunkZ - dist; cz <= currentChunkZ + dist; cz++) {
         const key = `${cx}_${cz}`;
         activeKeys.add(key);
-
         if (!chunksMap.current.has(key)) {
-          // Build chunk
-          const chunkGroup = new THREE.Group();
-
-          // Terrain geometry
-          const geo = terrainRef.current.createChunkGeometry(cx, cz);
-          const mat = new THREE.MeshLambertMaterial({
-            vertexColors: true,
-            flatShading: true,
-          });
-          const terrainMesh = new THREE.Mesh(geo, mat);
-          terrainMesh.userData = { isTerrain: true };
-          terrainMesh.receiveShadow = true;
-          terrainMesh.castShadow = true;
-
-          // Align mesh to world
-          terrainMesh.position.set(cx * CHUNK_SIZE, 0, cz * CHUNK_SIZE);
-          chunkGroup.add(terrainMesh);
-
-          // Add vegetation
-          vegetationRef.current.populateChunk(cx, cz, chunkGroup);
-
-          sceneRef.current.add(chunkGroup);
-          chunksMap.current.set(key, chunkGroup);
+          missing.push({ cx, cz, key, d: (cx - currentChunkX) ** 2 + (cz - currentChunkZ) ** 2 });
         }
       }
+    }
+    missing.sort((a, b) => a.d - b.d);
+
+    // Nur wenige Chunks pro Bild bauen, damit der Browser nicht einfriert
+    const buildStart = performance.now();
+    for (const { cx, cz, key } of missing) {
+      // Build chunk
+      const chunkGroup = new THREE.Group();
+
+      // Terrain geometry
+      const geo = terrainRef.current.createChunkGeometry(cx, cz);
+      const mat = new THREE.MeshLambertMaterial({
+        vertexColors: true,
+        flatShading: true,
+      });
+      const terrainMesh = new THREE.Mesh(geo, mat);
+      terrainMesh.userData = { isTerrain: true };
+      terrainMesh.receiveShadow = true;
+      terrainMesh.castShadow = true;
+
+      // Align mesh to world
+      terrainMesh.position.set(cx * CHUNK_SIZE, 0, cz * CHUNK_SIZE);
+      chunkGroup.add(terrainMesh);
+
+      // Add vegetation
+      vegetationRef.current.populateChunk(cx, cz, chunkGroup);
+
+      sceneRef.current.add(chunkGroup);
+      chunksMap.current.set(key, chunkGroup);
+      if (performance.now() - buildStart > 12) break;
     }
 
     // Unload distant chunks and update grass render radius visibility
@@ -410,27 +419,6 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       playerRef.current.setFlySpeed(settings.flySpeed);
     }
   }, [settings.flySpeed]);
-
-  // Synchronize Terrain Modifications & Rebuild Chunks on Change
-  useEffect(() => {
-    if (terrainRef.current) {
-      terrainRef.current.setModifications(world.worldState.modifications);
-      if (sceneRef.current) {
-        chunksMap.current.forEach((group) => {
-          sceneRef.current?.remove(group);
-          group.traverse((child) => {
-            if (child instanceof THREE.Mesh) {
-              child.geometry.dispose();
-            }
-          });
-        });
-        chunksMap.current.clear();
-        if (playerRef.current) {
-          updateChunks(playerRef.current.position.x, playerRef.current.position.z);
-        }
-      }
-    }
-  }, [world.worldState.modifications, updateChunks]);
 
   // Main Animation Loop
   useEffect(() => {
@@ -647,7 +635,8 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   useEffect(() => {
     if (terrainRef.current) {
       terrainRef.current.setModifications(world.worldState.modifications);
-      chunksMap.current.forEach((_, key) => {
+      // Kopie der Schluessel: rebuildChunk loescht und fuegt neu ein, sonst Endlosschleife
+      (Array.from(chunksMap.current.keys()) as string[]).forEach((key) => {
         const parts = key.split('_');
         const cx = parseInt(parts[0], 10);
         const cz = parseInt(parts[1], 10);
