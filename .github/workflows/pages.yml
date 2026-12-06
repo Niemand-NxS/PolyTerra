@@ -18,7 +18,7 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - run: mkdir site && cp index.html thumbnail.jpg screenshot1.jpg screenshot2.jpg site/
+      - run: mkdir site && cp index.html thumbnail.jpg screenshot*.jpg site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
